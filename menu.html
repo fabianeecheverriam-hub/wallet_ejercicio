@@ -1,33 +1,41 @@
 <!DOCTYPE html>
 <html>
 <head>
+  <meta charset="UTF-8">
   <title>Wallet - Menú Principal</title>
   <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-  <i class="fas fa-wallet"></i> Menú Principal</head>
   <style>
-    
     body {
       padding: 20px;
-          background-color: #e3fafc;
+      background-color: #e3fafc;
     }
-
     .container {
       max-width: 400px;
-      margin: 0 auto;
+      margin: 50px auto 0 auto;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h2>Menú Principal</h2>
-    <div class="form-group">
-      <label for="balance">Dinero en cuenta:</label>
-      <h3>$600000</h3>
+  <div class="container bg-white p-4 rounded shadow-sm">
+    <h2><i class="fas fa-bars text-info"></i> Menú Principal</h2>
+    <hr>
+    
+    <div class="form-group text-center bg-light p-3 rounded">
+      <label class="text-muted font-weight-bold">Saldo en tu cuenta:</label>
+      
+      <h3 id="saldoTxt" class="text-dark">$0</h3>
     </div>
-    <a href="deposit.html" class="btn btn-info">Depositar</a>
-    <a href="sendmoney.html" class="btn btn-dark">Enviar Dinero</a>
-    <a href="transactions.html" class="btn btn-primary">Últimos Movimientos</a>
+    
+    
+    <button id="btnDepositar" class="btn btn-info btn-block mb-2">Abonar</button>
+    <button id="btnEnviar" class="btn btn-dark btn-block mb-2">Transferir</button>
+    <button id="btnMovimientos" class="btn btn-primary btn-block">Últimos Movimientos</button>
+
+    <!-- Espacio para la leyenda de redirección -->
+    <div id="leyendaRedireccion" class="mt-3 text-center text-secondary font-italic"></div>
   </div>
+
+  <script src="menu.js"></script>
 </body>
 </html>
