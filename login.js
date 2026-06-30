@@ -1,33 +1,32 @@
-document.addEventListener('DOMContentLoaded', () => {
-    
+$(document).ready(function() {
 
+    // Inicializamos el saldo en el Local Storage si no existe
     if (!localStorage.getItem('saldoWallet')) {
         localStorage.setItem('saldoWallet', '600000');
     }
 
-    const formulario = document.getElementById('loginForm');
-    const alerta = document.getElementById('mensajeAlerta');
+    // Escuchamos cuando el usuario envía el formulario
+    $('#loginForm').submit(function(evento) {
+        evento.preventDefault(); // Evita que la página se recargue solo
 
-    formulario.addEventListener('submit', (evento) => {
-        evento.preventDefault(); // Evita que la página se recargue automáticamente
+        // Capturamos lo que escribió el usuario usando jQuery
+        const correoIngresado = $('#email').val().trim();
+        const claveIngresada = $('#password').val().trim();
 
-        const correoIngresado = document.getElementById('email').value;
-        const claveIngresada = document.getElementById('password').value;
-
-        // usuario y clave  para la prueba
+        // Comparamos los datos tal cual me pediste
         if (correoIngresado === "usuario@wallet.com" && claveIngresada === "123456") {
             
-            // Alerta si está todo correcto
-            alerta.innerHTML = `<div class="alert alert-success">¡Perfecto! Credenciales correctas. Redirigiendo a tu cuenta...</div>`;
+            // Inyectamos el aviso de Bootstrap exitoso
+            $('#mensajeAlerta').html('<div class="alert alert-success">¡Perfecto! Credenciales correctas. Redirigiendo a tu cuenta...</div>');
             
-            // tiempo de espera para reenviar al menú
-            setTimeout(() => {
-                window.location.href = "menu.html";
+            // Esperamos un segundo y medio y redirigimos
+            setTimeout(function() {
+                window.location.href = "menu.html"; 
             }, 1500);
 
         } else {
-            // mensaje de alerta si está incorrecto 
-            alerta.innerHTML = `<div class="alert alert-danger">Error: Email o contraseña incorrectos.</div>`;
+            // Inyectamos el aviso de error
+            $('#mensajeAlerta').html('<div class="alert alert-danger">Error: Email o contraseña incorrectos.</div>');
         }
     });
 });

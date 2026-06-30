@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta charset="UTF-8">
-  <title>Wallet - abonar</title>
+  <title>Wallet - Abonar</title>
   <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css">
   <style>
     body { padding: 20px; background-color: #e3fafc; }
@@ -13,6 +13,12 @@
   <div class="container bg-white p-4 rounded shadow-sm">
     <h2>Abonar</h2>
     <hr>
+
+    <!-- ¡NUEVO!: Espacio para mostrar el saldo antes de operar -->
+    <div class="alert alert-info text-center">
+      <strong>Saldo actual:</strong> <span id="saldoActualDisplay">$0</span>
+    </div>
+    
     <form id="depositForm">
       <div class="form-group">
         <label for="depositAmount">Monto a depositar:</label>
@@ -21,11 +27,17 @@
       <button type="submit" class="btn btn-dark btn-block">Realizar depósito</button>
     </form>
     
-    <div id="mensajeDeposito" class="mt-3"></div>
+    <!-- ¡NUEVO!: Leyenda de confirmación visual del monto solicitado por la consigna -->
+    <div id="leyendaMonto" class="mt-2 text-center text-success font-weight-bold"></div>
+
+    <!-- ¡CORREGIDO!: ID cambiado a alert-container como pide la consigna -->
+    <div id="alert-container" class="mt-3"></div>
     <hr>
     <a href="menu.html" class="btn btn-outline-secondary btn-block">Volver al Menú</a>
   </div>
 
+  <!-- ¡AGREGAMOS JQUERY!: Fundamental para que funcione el script -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <script src="deposit.js"></script>
 </body>
 </html>

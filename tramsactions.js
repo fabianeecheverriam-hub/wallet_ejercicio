@@ -1,32 +1,73 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const contenedorLista = document.getElementById('listaMovimientos');
-    
-    // Leemos el historial guardado en la libreta digital
-    let historial = JSON.parse(localStorage.getItem('historialWallet')) || [];
+$(document).ready(function() {
 
-    // Si la libreta está vacía, ponemos unos ejemplos por defecto
-    if (historial.length === 0) {
-        contenedorLista.innerHTML = `
-            <li class="list-group-item text-muted text-center">No has realizado movimientos nuevos en esta sesión.</li>
-            <li class="list-group-item">Compra en línea (Ejemplo) - $50.00</li>
-            <li class="list-group-item">Depósito Inicial (Ejemplo) - $100.00</li>
-        `;
-        return;
+    // 1. Obtener lista real de LocalStorage o crear lista ficticia si está vacía (Consigna)
+    let listaTransacciones = JSON.parse(localStorage.getItem('historialWallet')) || [];
+
+    if (listaTransacciones.length === 0) {
+        // Inicializamos con una lista ficticia base si el usuario no ha operado aún
+        listaTransacciones = [
+            { tipo: 'deposito', monto: 100.00, fecha: new Date().toLocaleDateString() },
+            { tipo: 'compra', monto: 50.00, fecha: new Date().toLocaleDateString() },
+            { tipo: 'transferencia', monto: 200.00, fecha: new Date().toLocaleDateString() }
+        ];
+        localStorage.setItem('historialWallet', JSON.stringify(listaTransacciones));
     }
 
-    // Si tiene datos, los recorremos uno por uno y los dibujamos en pantalla
-    contenedorLista.innerHTML = ""; // Limpiamos la lista
-    historial.forEach((operacion) => {
-        const item = document.createElement('li');
-        item.className = "list-group-item d-flex justify-content-between align-items-center";
+    // 2. Función obligatoria para transformar el tipo a un formato legible (Consigna)
+    function getTipoTransaccion(tipo) {
+        // Normalizamos a minúsculas por si viene con mayúsculas de otras pantallas
+        let tipoNormalizado = tipo.toLowerCase();
         
-        // Dependiendo de si es depósito o envío, cambiamos el color del texto
-        if (operacion.tipo === "Depósito") {
-            item.innerHTML = `<span>${operacion.fecha} - ${operacion.tipo}</span> <span class="text-success font-weight-bold">+$${operacion.monto}</span>`;
-        } else {
-            item.innerHTML = `<span>${operacion.fecha} - ${operacion.tipo}</span> <span class="text-danger font-weight-bold">-$${operacion.monto}</span>`;
+        if (tipoNormalizado === 'deposito' || tipoNormalizado === 'depósito') return 'Depósito Realizado';
+        if (tipoNormalizado === 'transferencia' || tipoNormalizado === 'envío' || tipoNormalizado === 'envio') return 'Transferencia Enviada';
+        if (tipoNormalizado === 'compra') return 'Compra en Línea';
+        return tipo;
+    }
+
+    // 3. Función obligatoria para pintar los movimientos según el filtro (Consigna)
+    function mostrarUltimosMovimientos(filtro) {
+        const $contenedorLista = $('#listaMovimientos');
+        $contenedorLista.empty(); // Limpiamos la lista usando jQuery
+
+        listaTransacciones.forEach((operacion) => {
+            // Normalizamos el tipo interno
+            let tipoInterno = operacion.tipo.toLowerCase();
+            if (tipoInterno === 'envío' || tipoInterno === 'envio') tipoInterno = 'transferencia';
+            if (tipoInterno === 'depósito') tipoInterno = 'deposito';
+
+            // Comprobar si el movimiento pasa el filtro seleccionado
+            if (filtro === 'todos' || tipoInterno === filtro) {
+                const textoTipoLegible = getTipoTransaccion(operacion.tipo);
+                
+                // Definir colores y signos estéticos según el tipo de movimiento
+                let claseColor = (tipoInterno === 'deposito') ? 'text-success' : 'text-danger';
+                let signo = (tipoInterno === 'deposito') ? '+' : '-';
+
+                // Crear el elemento de lista de Bootstrap
+                const itemHTML = `
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>${operacion.fecha} - ${textoTipoLegible}</span>
+                        <span class="${claseColor} font-weight-bold">${signo}$${operacion.monto}</span>
+                    </li>
+                `;
+                
+                // Lo agregamos a la lista con jQuery
+                $contenedorLista.append(itemHTML);
+            }
+        });
+
+        // Si después de filtrar no hay elementos que coincidan
+        if ($contenedorLista.children().length === 0) {
+            $contenedorLista.html('<li class="list-group-item text-muted text-center">No hay movimientos de este tipo.</li>');
         }
-        
-        contenedorLista.appendChild(item);
+    }
+
+    // Cargar todos los movimientos por defecto al abrir la pantalla
+    mostrarUltimosMovimientos('todos');
+
+    // 4. Capturar el evento de cambio del filtro usando jQuery (Consigna)
+    $('#filtroTipo').change(function() {
+        const tipoSeleccionado = $(this).val();
+        mostrarUltimosMovimientos(tipoSeleccionado); // Llamamos dinámicamente a la función
     });
 });

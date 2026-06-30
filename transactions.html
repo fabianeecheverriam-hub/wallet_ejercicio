@@ -14,15 +14,28 @@
     <h2>Últimos Movimientos</h2>
     <hr>
     
-    <!-- JavaScript usará este ID para rellenar la lista dinámicamente -->
+    <!-- ¡NUEVO!: Filtro de transacciones solicitado por la consigna -->
+    <div class="form-group">
+      <label for="filtroTipo">Filtrar por tipo de movimiento:</label>
+      <select id="filtroTipo" class="form-control">
+        <option value="todos">Todos los movimientos</option>
+        <option value="deposito">Depósitos</option>
+        <option value="transferencia">Transferencias enviadas</option>
+        <option value="compra">Compras</option>
+      </select>
+    </div>
+    
+    <!-- Lista donde aparecerán las transacciones -->
     <ul id="listaMovimientos" class="list-group">
-      <!-- Los movimientos reales aparecerán aquí -->
+      <!-- Los movimientos dinámicos se inyectarán aquí -->
     </ul>
     
     <br>
     <a href="menu.html" class="btn btn-dark btn-block">Volver al Menú Principal</a>
   </div>
 
+  <!-- ¡AGREGAMOS JQUERY!: Necesario para los filtros dinámicos -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <script src="transactions.js"></script>
 </body>
 </html>

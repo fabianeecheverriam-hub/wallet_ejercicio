@@ -1,36 +1,42 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const formulario = document.getElementById('depositForm');
-    const mensaje = document.getElementById('mensajeDeposito');
+$(document).ready(function() {
+    
+    // 1. Mostrar el saldo actual al cargar la página (Consigna)
+    let saldoActual = parseFloat(localStorage.getItem('saldoWallet')) || 0;
+    $('#saldoActualDisplay').text('$' + saldoActual);
 
-    formulario.addEventListener('submit', (e) => {
+    // Manejar el envío del formulario con jQuery
+    $('#depositForm').submit(function(e) {
         e.preventDefault();
 
-        // Convertimos el texto ingresado a un número matemático limpio
-        const montoADepositar = parseFloat(document.getElementById('depositAmount').value);
+        // Convertimos el valor usando selectores de jQuery
+        const montoADepositar = parseFloat($('#depositAmount').val());
 
-        // Validación: que no sea cero ni negativo
+        // Validación
         if (montoADepositar <= 0) {
-            mensaje.innerHTML = `<div class="alert alert-warning">Ingresa un monto mayor a 0.</div>`;
+            $('#alert-container').html(`<div class="alert alert-warning">Ingresa un monto mayor a 0.</div>`);
             return;
         }
 
-        // Sacamos el saldo actual de la libreta, le sumamos el depósito y lo volvemos a anotar
-        let saldoActual = parseFloat(localStorage.getItem('saldoWallet'));
+        // Operación matemática con el saldo
         let nuevoSaldo = saldoActual + montoADepositar;
         localStorage.setItem('saldoWallet', nuevoSaldo.toString());
 
-        // Guardamos este movimiento en el historial (Explicado de forma simple en el paso de transacciones)
-        registrarOperacion("Depósito", montoADepositar);
+        // Registramos  historial
+        registrarOperacion("deposito", montoADepositar);
 
-        mensaje.innerHTML = `<div class="alert alert-success">¡Depósito exitoso! Saldo actualizado.</div>`;
+        // 2. Agregar leyenda con el monto depositado utilizando jQuery (Consigna)
+        $('#leyendaMonto').text('Has depositado de forma exitosa: $' + montoADepositar);
+
+        // 3. Mejoras en el mensaje de éxito usando Bootstrap y #alert-container (Consigna)
+        $('#alert-container').html(`<div class="alert alert-success">¡Depósito exitoso! Saldo actualizado correctamente.</div>`);
         
-        setTimeout(() => {
+        // 4. Redirigir después de un retraso de 2 segundos 
+        setTimeout(function() {
             window.location.href = "menu.html";
-        }, 1500);
+        }, 2000); // 2000 milisegundos = 2 segundos
     });
 });
 
-// Función auxiliar para registrar el movimiento en una lista oculta
 function registrarOperacion(tipo, monto) {
     let historial = JSON.parse(localStorage.getItem('historialWallet')) || [];
     historial.unshift({ tipo: tipo, monto: monto, fecha: new Date().toLocaleDateString() });

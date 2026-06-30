@@ -1,64 +1,114 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const formContacto = document.getElementById('nuevoContactoForm');
-    const selectContacto = document.getElementById('selectContacto');
-    const formEnvio = document.getElementById('envioDineroForm');
-    const mensaje = document.getElementById('mensajeEnvio');
+$(document).ready(function() {
 
-    // 1. Lógica para capturar y agregar el nuevo contacto al desplegable
-    formContacto.addEventListener('submit', (e) => {
-        e.preventDefault();
-
-        const nombre = document.getElementById('cNombre').value;
-        const Run = document.getElementById('crun').value;
-        const banco = document.getElementById('cBanco').value;
-        const tipodecuenta = document.getElementById('cTipodecuenta').value;
-        const cNumerodecuenta = document.getElementById('cNumerodecuenta').value;
-        const alias = document.getElementById('cAlias').value;
-        
-
-        // Creamos un nuevo elemento de opción para el desplegable (Select)
-        const nuevaOpcion = document.createElement('option');
-        nuevaOpcion.value = cNumerodecuenta;
-        nuevaOpcion.textContent = `${nombre} ${Run} | ${banco} | (tipodecuenta) : ${tipodecuenta}  | cNumerodecuenta: ${cNumerodecuenta}  Alias: ${alias}`;
-        
-        selectContacto.appendChild(nuevaOpcion);
-
-        alert("Contacto agregado a la lista de forma exitosa");
-        formContacto.reset();
-        
-        // Ocultar el formulario colapsable automáticamente
-        $('#formEmergente').collapse('hide');
+    // 1. Mostrar y ocultar el formulario de contactos con jQuery (.show() y .hide())
+    $('#btnMostrarForm').click(function() {
+        $('#formEmergente').show(300); // Se despliega visualmente
     });
 
-    // 2. Lógica para enviar el dinero
-    formEnvio.addEventListener('submit', (e) => {
+    $('#btnCancelarContacto').click(function() {
+        $('#formEmergente').hide(300); // Se oculta visualmente
+        $('#nuevoContactoForm')[0].reset(); // Resetea el formulario al cancelar
+    });
+
+    // 2. Validar y Guardar el nuevo contacto
+    $('#nuevoContactoForm').submit(function(e) {
         e.preventDefault();
 
-        const monto = parseFloat(document.getElementById('montoEnviar').value);
-        let saldoActual = parseFloat(localStorage.getItem('saldoWallet'));
+        const nombre = $('#cNombre').val().trim();
+        const run = $('#crun').val().trim();
+        const banco = $('#cBanco').val().trim();
+        const tipodecuenta = $('#cTipodecuenta').val().trim();
+        const nroCuenta = $('#cNumerodecuenta').val().trim();
+        const alias = $('#cAlias').val().trim();
+
+        // VALIDACIÓN: Asegurar que el número de cuenta contenga solo números
+        if (isNaN(nroCuenta)) {
+            alert("Error: El número de cuenta debe contener únicamente números.");
+            return;
+        }
+
+        // Creamos la opción asegurando que data-nombre y data-alias queden impresos físicamente
+        const nuevaOpcion = `<option value="${nroCuenta}" data-nombre="${nombre.toLowerCase()}" data-alias="${alias.toLowerCase()}">
+            ${nombre} (Cuenta: ${nroCuenta}) [Alias: ${alias}]
+        </option>`;
+
+        // Añadimos a la agenda desplegable
+        $('#selectContacto').append(nuevaOpcion);
+
+        alert("Contacto agregado a la lista de forma exitosa");
+        $('#nuevoContactoForm')[0].reset();
+        $('#formEmergente').hide(300);
+    });
+
+    // 3. Realizar búsqueda en la agenda de transferencias (¡ULTIMO INTENTO!!!)
+    $('#buscarContacto').on('input', function() {
+        // Capturamos lo que escribió el usuario y lo pasamos a minúsculas
+        const termino = $(this).val().toLowerCase().trim();
+
+        // Recorremos cada una de las opciones del menú desplegable
+        $('#selectContacto option').each(function() {
+            const $opcion = $(this);
+            const valorOption = $opcion.val();
+
+            // Si es la opción por defecto ("-- Elige un contacto --"), la dejamos siempre visible
+            if (valorOption === "") return; 
+
+            // Leemos el nombre y el alias que están guardados en los atributos del HTML
+            const nombre = ($opcion.attr('data-nombre') || '').toString().toLowerCase();
+            const alias = ($opcion.attr('data-alias') || '').toString().toLowerCase();
+
+            // Comprobamos si el término buscado está dentro del nombre o del alias
+            const coincide = nombre.includes(termino) || alias.includes(termino);
+
+            // .toggle(true) muestra la opción; .toggle(false) la oculta
+            $opcion.toggle(coincide);
+
+            // Si la opción que se ocultó estaba seleccionada, limpiamos la selección
+            if (!coincide && $opcion.is(':selected')) {
+                $('#selectContacto').val('');
+                $('#btnEnviarDinero').hide(); // Ocultamos el botón de enviar dinero
+            }
+        });
+    });
+    // 4. Mostrar y ocultar el botón "Enviar dinero" según selección
+    $('#selectContacto').change(function() {
+        if ($(this).val() !== "") {
+            $('#btnEnviarDinero').show(); // Aparece si hay un contacto seleccionado
+        } else {
+            $('#btnEnviarDinero').hide(); // Se oculta si no hay nada seleccionado
+        }
+    });
+
+    // 5. Lógica para enviar el dinero
+    $('#envioDineroForm').submit(function(e) {
+        e.preventDefault();
+
+        const monto = parseFloat($('#montoEnviar').val());
+        let saldoActual = parseFloat(localStorage.getItem('saldoWallet')) || 0;
 
         if (monto > saldoActual) {
-            mensaje.innerHTML = `<div class="alert alert-danger">Error: Fondos insuficientes. Tu saldo actual es menor.</div>`;
+            $('#mensajeEnvio').html(`<div class="alert alert-danger">Error: Fondos insuficientes. Tu saldo actual es menor.</div>`);
             return;
         }
 
         if (monto <= 0) {
-            mensaje.innerHTML = `<div class="alert alert-warning">Monto inválido.</div>`;
+            $('#mensajeEnvio').html(`<div class="alert alert-warning">Monto inválido. Ingrese un valor mayor a cero.</div>`);
             return;
         }
 
-        // Modificar saldo restando el envío
+        // Operación y actualización de LocalStorage
         let nuevoSaldo = saldoActual - monto;
         localStorage.setItem('saldoWallet', nuevoSaldo.toString());
 
         // Guardar en el historial
         let historial = JSON.parse(localStorage.getItem('historialWallet')) || [];
-        historial.unshift({ tipo: "Envío", monto: monto, fecha: new Date().toLocaleDateString() });
+        historial.unshift({ tipo: "transferencia", monto: monto, fecha: new Date().toLocaleDateString() });
         localStorage.setItem('historialWallet', JSON.stringify(historial));
 
-        mensaje.innerHTML = `<div class="alert alert-success">¡Confirmado! Dinero enviado con éxito.</div>`;
+        // Mostrar un mensaje de confirmación después de enviar dinero en la parte inferior
+        $('#mensajeEnvio').html(`<div class="alert alert-success">¡Envío realizado con éxito! Redirigiendo...</div>`);
         
-        setTimeout(() => {
+        setTimeout(function() {
             window.location.href = "menu.html";
         }, 1500);
     });

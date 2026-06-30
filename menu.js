@@ -1,25 +1,28 @@
-document.addEventListener('DOMContentLoaded', () => {
-    // 1. Leer el saldo guardado en la libreta y mostrarlo en la pantalla
-    const saldoGuardado = localStorage.getItem('saldoWallet');
-    document.getElementById('saldoTxt').textContent = "$" + saldoGuardado;
+$(document).ready(function() {
+    // 1. Leer el saldo guardado en el Local Storage y mostrarlo con jQuery
+    const saldoGuardado = localStorage.getItem('saldoWallet') || "0";
+    $('#saldoTxt').text("$" + saldoGuardado);
 
-    // 2. Capturar los tres botones
-    const btnDepositar = document.getElementById('btnDepositar');
-    const btnEnviar = document.getElementById('btnEnviar');
-    const btnMovimientos = document.getElementById('btnMovimientos');
-    const leyenda = document.getElementById('leyendaRedireccion');
-
-    // 3. Crear una función para reutilizar el efecto de redirección solicitado
+    // 2. Crear la función para reutilizar el efecto de redirección
     function irAPagina(nombrePantalla, archivoHtml) {
-        leyenda.textContent = "Redirigiendo a " + nombrePantalla + "...";
+        // Usamos jQuery para cambiar el texto de la leyenda
+        $('#leyendaRedireccion').text("Redirigiendo a " + nombrePantalla + "...");
         
-        setTimeout(() => {
+        setTimeout(function() {
             window.location.href = archivoHtml;
         }, 1200);
     }
 
-    // 4. Asignar los eventos del clic a cada botón
-    btnDepositar.addEventListener('click', () => irAPagina('Depósito', 'deposit.html'));
-    btnEnviar.addEventListener('click', () => irAPagina('Enviar Dinero', 'sendmoney.html'));
-    btnMovimientos.addEventListener('click', () => irAPagina('Últimos Movimientos', 'transactions.html'));
+    // 3. Asignar los eventos del clic a cada botón usando los selectores de jQuery ($)
+    $('#btnDepositar').click(function() {
+        irAPagina('Depósito', 'deposit.html');
+    });
+
+    $('#btnEnviar').click(function() {
+        irAPagina('Enviar Dinero', 'sendmoney.html');
+    });
+
+    $('#btnMovimientos').click(function() {
+        irAPagina('Últimos Movimientos', 'transactions.html');
+    });
 });
